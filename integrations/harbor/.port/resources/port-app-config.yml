@@ -1,0 +1,79 @@
+resources:
+  - kind: project
+    selector:
+      query: "true"
+    port:
+      entity:
+        mappings:
+          identifier: .project_id
+          title: .name
+          blueprint: '"harborProject"'
+          properties:
+            project_id: .project_id
+            name: .name
+            public: .meta_data.public
+            repo_count: .repo_count
+            owner_name: .owner_name
+            creation_time: .creation_time
+            update_time: .update_time
+
+  - kind: user
+    selector:
+      query: "true"
+    port:
+      entity:
+        mappings:
+          identifier: .user_id
+          title: .username
+          blueprint: '"harborUser"'
+          properties:
+            user_id: .user_id
+            username: .username
+            email: .email
+            realname: .realname
+            admin_role_in_auth: .admin_role_in_auth
+            sysadmin_flag: .sysadmin_flag
+            creation_time: .creation_time
+            update_time: .update_time
+
+  - kind: repository
+    selector:
+      query: "true"
+    port:
+      entity:
+        mappings:
+          identifier: .repository_id
+          title: .name
+          blueprint: '"harborRepository"'
+          properties:
+            repository_id: .repository_id
+            name: .name
+            artifact_count: .artifact_count
+            pull_count: .pull_count
+            project_id: .project_id
+            creation_time: .creation_time
+            update_time: .update_time
+
+  - kind: artifact
+    selector:
+      query: "true"
+    port:
+      entity:
+        mappings:
+          identifier: .artifact_id
+          title: .artifact_id
+          blueprint: '"harborArtifact"'
+          properties:
+            artifact_id: .artifact_id
+            digest: .digest
+            type: .type
+            size: .size
+            architecture: .architecture
+            os: .os
+            media_type: .media_type
+            project_id: .project_id
+            repository_id: .repository_id
+            push_time: .push_time
+            pull_time: .pull_time
+            tags: .tags
+            scan_status: .scan_status

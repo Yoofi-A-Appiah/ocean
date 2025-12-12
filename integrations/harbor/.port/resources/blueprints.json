@@ -1,0 +1,257 @@
+[
+  {
+    "identifier": "harborProject",
+    "description": "This blueprint represents a Harbor project",
+    "title": "Harbor Project",
+    "icon": "Docker",
+    "schema": {
+      "properties": {
+        "project_id": {
+          "type": "number",
+          "title": "Project ID",
+          "description": "Unique identifier for the project"
+        },
+        "name": {
+          "type": "string",
+          "title": "Project Name"
+        },
+        "public": {
+          "type": "boolean",
+          "title": "Public Access",
+          "description": "Whether the project is publicly accessible"
+        },
+        "repo_count": {
+          "type": "number",
+          "title": "Repository Count",
+          "description": "Number of repositories in this project"
+        },
+        "owner_name": {
+          "type": "string",
+          "title": "Owner"
+        },
+        "creation_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created At"
+        },
+        "update_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Updated"
+        }
+      },
+      "required": ["project_id", "name"]
+    },
+    "mirrorProperties": {},
+    "calculationProperties": {},
+    "relations": {}
+  },
+  {
+    "identifier": "harborUser",
+    "description": "This blueprint represents a Harbor user",
+    "title": "Harbor User",
+    "icon": "User",
+    "schema": {
+      "properties": {
+        "user_id": {
+          "type": "number",
+          "title": "User ID"
+        },
+        "username": {
+          "type": "string",
+          "title": "Username"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "title": "Email"
+        },
+        "realname": {
+          "type": "string",
+          "title": "Full Name"
+        },
+        "admin_role_in_auth": {
+          "type": "boolean",
+          "title": "Admin Role",
+          "description": "Whether user has admin privileges from auth system"
+        },
+        "sysadmin_flag": {
+          "type": "boolean",
+          "title": "System Admin",
+          "description": "Whether user is a system administrator"
+        },
+        "creation_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created At"
+        },
+        "update_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Updated"
+        }
+      },
+      "required": ["user_id", "username"]
+    },
+    "mirrorProperties": {},
+    "calculationProperties": {},
+    "relations": {}
+  },
+  {
+    "identifier": "harborRepository",
+    "description": "This blueprint represents a Harbor repository",
+    "title": "Harbor Repository",
+    "icon": "Package",
+    "schema": {
+      "properties": {
+        "repository_id": {
+          "type": "number",
+          "title": "Repository ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "Repository Name",
+          "description": "Full repository path including project"
+        },
+        "artifact_count": {
+          "type": "number",
+          "title": "Artifact Count",
+          "description": "Number of artifacts in this repository"
+        },
+        "pull_count": {
+          "type": "number",
+          "title": "Pull Count",
+          "description": "Total number of pulls"
+        },
+        "project_id": {
+          "type": "number",
+          "title": "Project ID"
+        },
+        "creation_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Created At"
+        },
+        "update_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Updated"
+        }
+      },
+      "required": ["repository_id", "name", "project_id"]
+    },
+    "mirrorProperties": {},
+    "calculationProperties": {},
+    "relations": {
+      "project": {
+        "target": "harborProject",
+        "title": "Harbor Project",
+        "required": true,
+        "many": false
+      }
+    }
+  },
+  {
+    "identifier": "harborArtifact",
+    "description": "This blueprint represents a Harbor artifact/image",
+    "title": "Harbor Artifact",
+    "icon": "Docker",
+    "schema": {
+      "properties": {
+        "artifact_id": {
+          "type": "number",
+          "title": "Artifact ID"
+        },
+        "digest": {
+          "type": "string",
+          "title": "Digest",
+          "description": "SHA256 digest of the artifact"
+        },
+        "type": {
+          "type": "string",
+          "title": "Type",
+          "enum": ["IMAGE", "CHART", "CNAB", "COSIGN"],
+          "enumColors": {
+            "IMAGE": "blue",
+            "CHART": "green",
+            "CNAB": "orange",
+            "COSIGN": "purple"
+          }
+        },
+        "size": {
+          "type": "number",
+          "title": "Size (bytes)",
+          "description": "Size of the artifact in bytes"
+        },
+        "architecture": {
+          "type": "string",
+          "title": "Architecture",
+          "description": "CPU architecture (e.g., arm64, amd64)"
+        },
+        "os": {
+          "type": "string",
+          "title": "Operating System"
+        },
+        "media_type": {
+          "type": "string",
+          "title": "Media Type",
+          "description": "MIME type of the artifact"
+        },
+        "project_id": {
+          "type": "number",
+          "title": "Project ID"
+        },
+        "repository_id": {
+          "type": "number",
+          "title": "Repository ID"
+        },
+        "push_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Push Time"
+        },
+        "pull_time": {
+          "type": "string",
+          "format": "date-time",
+          "title": "Last Pull Time"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "description": "List of tags associated with this artifact"
+        },
+        "scan_status": {
+          "type": "string",
+          "title": "Scan Status",
+          "description": "Vulnerability scan status"
+        }
+      },
+      "required": ["artifact_id", "digest", "repository_id"]
+    },
+    "mirrorProperties": {},
+    "calculationProperties": {
+      "size_mb": {
+        "title": "Size (MB)",
+        "calculation": "(.properties.size // 1048576)",
+        "type": "number"
+      }
+    },
+    "relations": {
+      "repository": {
+        "target": "harborRepository",
+        "title": "Repository",
+        "required": true,
+        "many": false
+      },
+      "project": {
+        "target": "harborProject",
+        "title": "Project",
+        "required": false,
+        "many": false
+      }
+    }
+  }
+]
