@@ -1,66 +1,77 @@
-from typing import Any
-
+from loguru import logger
 from port_ocean.context.ocean import ocean
-from client import HarborHandler
+from port_ocean.core.ocean_types import ASYNC_GENERATOR_RESYNC_TYPE
 
-# Required
-# Listen to the resync event of all the kinds specified in the mapping inside port.
-# Called each time with a different kind that should be returned from the source system.
-@ocean.on_resync()
-async def on_resync(kind: str) -> list[dict[Any, Any]]:
-    # 1. Get all data from the source system
-    # 2. Return a list of dictionaries with the raw data of the state to run the core logic of the framework for
-    # Example:
-    # if kind == "project":
-    #     return [{"some_project_key": "someProjectValue", ...}]
-    # if kind == "issues":
-    #     return [{"some_issue_key": "someIssueValue", ...}]
+from client import HarborClient
+from webhook_processors.artifacts import ArtifactWebhookProcessor
+from webhook_processors.projects import (
+    ProjectWebhookProcessor,
+    RepositoryWebhookProcessor,
+)
 
-    # Initial stub to show complete flow, replace this with your own logic
-    if kind == "harbor-example-kind":
-        return [
-            {
-                "my_custom_id": f"id_{x}",
-                "my_custom_text": f"very long text with {x} in it",
-                "my_special_score": x * 32 % 3,
-                "my_component": f"component-{x}",
-                "my_service": f"service-{x %2}",
-                "my_enum": "VALID" if x % 2 == 0 else "FAILED",
-            }
-            for x in range(25)
-        ]
-
-    return []
+WEBHOOK_PATH = "/hook"
 
 
-# The same sync logic can be registered for one of the kinds that are available in the mapping in port.
-@ocean.on_resync('project')
-async def resync_project(kind: str) -> list[dict[Any, Any]]:
-    handler = HarborHandler("token")
-    return await handler.get_projects()
-#
-@ocean.on_resync('user')
-async def resync_issues(kind: str) -> list[dict[Any, Any]]:
-    # 1. Get all issues from the source system
-    # 2. Return a list of dictionaries with the raw data of the state
-    return [{"some_issue_key": "someIssueValue"}]
+@ocean.on_resync("project")
+async def on_project_resync(kind: str) -> ASYNC_GENERATOR_RESYNC_TYPE:
+    logger.info(f"Listing Harbor resource: {kind}")
+    harbor_client = HarborClient.from_ocean_configuration()
 
-@ocean.on_resync('artifact')
-async def resync_issues(kind: str) -> list[dict[Any, Any]]:
-    # 1. Get all issues from the source system
-    # 2. Return a list of dictionaries with the raw data of the state
-    return [{"some_issue_key": "someIssueValue"}]
+    async for projects in harbor_client.get_projects():
+        logger.info(f"Received batch with {len(projects)} projects")
+        yield projects
 
-@ocean.on_resync('repository')
-async def resync_issues(kind: str) -> list[dict[Any, Any]]:
-    # 1. Get all issues from the source system
-    # 2. Return a list of dictionaries with the raw data of the state
-    return [{"some_issue_key": "someIssueValue"}]
 
-# Optional
-# Listen to the start event of the integration. Called once when the integration starts.
+@ocean.on_resync("user")
+async def on_user_resync(kind: str) -> ASYNC_GENERATOR_RESYNC_TYPE:
+    logger.info(f"Listing Harbor resource: {kind}")
+    harbor_client = HarborClient.from_ocean_configuration()
+
+    async for users in harbor_client.get_users():
+        logger.info(f"Received batch with {len(users)} users")
+        yield users
+
+
+@ocean.on_resync("repository")
+async def on_repository_resync(kind: str) -> ASYNC_GENERATOR_RESYNC_TYPE:
+    logger.info(f"Listing Harbor resource: {kind}")
+    harbor_client = HarborClient.from_ocean_configuration()
+
+    async for repositories in harbor_client.get_all_repositories():
+        logger.info(f"Received batch with {len(repositories)} repositories")
+        yield repositories
+
+
+@ocean.on_resync("artifact")
+async def on_artifact_resync(kind: str) -> ASYNC_GENERATOR_RESYNC_TYPE:
+    logger.info(f"Listing Harbor resource: {kind}")
+    harbor_client = HarborClient.from_ocean_configuration()
+
+    async for artifacts in harbor_client.get_all_artifacts():
+        logger.info(f"Received batch with {len(artifacts)} artifacts")
+        yield artifacts
+
+
 @ocean.on_start()
 async def on_start() -> None:
-    # Something to do when the integration starts
-    # For example create a client to query 3rd party services - GitHub, Jira, etc...
-    print("Starting harbor integration")
+    logger.info("Starting Harbor integration")
+
+    if ocean.event_listener_type == "ONCE":
+        logger.info("Skipping webhook creation because the event listener is ONCE")
+        return
+
+    if base_url := ocean.app.base_url:
+        logger.info(f"Base URL configured: {base_url}")
+        logger.info(
+            f"Webhook endpoint available at: {base_url}/integration{WEBHOOK_PATH}"
+        )
+        logger.info(
+            "Please configure Harbor webhooks manually to point to this endpoint"
+        )
+    else:
+        logger.info("No base URL configured, webhooks will not be processed")
+
+
+ocean.add_webhook_processor(WEBHOOK_PATH, ArtifactWebhookProcessor)
+ocean.add_webhook_processor(WEBHOOK_PATH, ProjectWebhookProcessor)
+ocean.add_webhook_processor(WEBHOOK_PATH, RepositoryWebhookProcessor)

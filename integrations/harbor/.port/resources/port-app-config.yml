@@ -5,13 +5,13 @@ resources:
     port:
       entity:
         mappings:
-          identifier: .project_id
+          identifier: .project_id | tostring
           title: .name
           blueprint: '"harborProject"'
           properties:
             project_id: .project_id
             name: .name
-            public: .meta_data.public
+            public: '(.metadata.public // "false") == "true"'
             repo_count: .repo_count
             owner_name: .owner_name
             creation_time: .creation_time
@@ -23,7 +23,7 @@ resources:
     port:
       entity:
         mappings:
-          identifier: .user_id
+          identifier: .user_id | tostring
           title: .username
           blueprint: '"harborUser"'
           properties:
@@ -42,17 +42,19 @@ resources:
     port:
       entity:
         mappings:
-          identifier: .repository_id
+          identifier: .id | tostring
           title: .name
           blueprint: '"harborRepository"'
           properties:
-            repository_id: .repository_id
+            repository_id: .id
             name: .name
             artifact_count: .artifact_count
             pull_count: .pull_count
             project_id: .project_id
             creation_time: .creation_time
             update_time: .update_time
+          relations:
+            project: .project_id | tostring
 
   - kind: artifact
     selector:
@@ -60,20 +62,22 @@ resources:
     port:
       entity:
         mappings:
-          identifier: .artifact_id
-          title: .artifact_id
+          identifier: .id | tostring
+          title: ".tags[0].name // .digest[7:19]"
           blueprint: '"harborArtifact"'
           properties:
-            artifact_id: .artifact_id
+            artifact_id: .id
             digest: .digest
             type: .type
             size: .size
-            architecture: .architecture
-            os: .os
+            architecture: .extra_attrs.architecture // null
+            os: .extra_attrs.os // null
             media_type: .media_type
-            project_id: .project_id
+            project_id: .project_id // null
             repository_id: .repository_id
             push_time: .push_time
             pull_time: .pull_time
-            tags: .tags
-            scan_status: .scan_status
+            tags: "[.tags[]?.name] // []"
+          relations:
+            repository: .repository_id | tostring
+            project: .project_id // null | tostring

@@ -1,18 +1,51 @@
+title: Harbor
 description: Harbor integration for Port Ocean
-icon: Docker # Should be one of the available icons in Port
+icon: Docker
 features:
   - type: exporter
-    section: Under Development # Should be one of the available sections in Port
+    section: Container Registry
     resources:
       - kind: project
       - kind: user
-      - kind: artifact
       - kind: repository
-      # - kind: <ResourceName2>
+      - kind: artifact
 configurations:
-  - name: myharborToken
-    # required: true
+  - name: harborUrl
+    required: true
+    type: url
+    description: The Harbor instance URL (e.g., https://harbor.example.com). This should be the base URL without trailing slash
+  - name: harborRobotName
+    required: true
+    type: string
+    description: The Harbor robot account username for authentication. Robot accounts are recommended for automation. See <a href="https://goharbor.io/docs/latest/working-with-projects/project-configuration/create-robot-accounts/" target="_blank">Harbor documentation</a> for creating robot accounts
+  - name: harborRobotToken
+    required: true
     type: string
     sensitive: true
-  - name: someApplicationUrl
+    description: The Harbor robot account token (password) for authentication
+  - name: appHost
+    required: false
     type: url
+    description: The host of the Port Ocean app. Used to set up the integration endpoint as the target for webhooks created in Harbor
+  - name: projectVisibilityFilter
+    required: false
+    type: array
+    description: Filter projects by visibility. Options are "public" and "private". If not specified, all projects are fetched
+  - name: projectNameFilter
+    required: false
+    type: string
+    description: Filter projects by name (supports wildcards). Example "prod-*" will match all projects starting with "prod-"
+  - name: artifactSeverityThreshold
+    required: false
+    type: string
+    description: Only fetch artifacts with vulnerabilities at or above this severity level. Options are "critical", "high", "medium", "low", "none". If not specified, all artifacts are fetched
+  - name: pageSize
+    required: false
+    type: integer
+    default: 100
+    description: Number of items to fetch per page. Harbor API supports pagination with configurable page size
+  - name: webhookSecret
+    required: false
+    type: string
+    sensitive: true
+    description: Optional shared secret for webhook signature validation. If configured, Harbor webhooks must include a valid HMAC SHA-256 signature in the Authorization header for authentication
